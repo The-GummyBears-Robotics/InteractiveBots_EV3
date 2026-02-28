@@ -43,7 +43,7 @@ left_drive_motor = Motor(Port.B)
 right_drive_motor = Motor(Port.C)
 
 # Initialize the drive base.
-my_robot = DriveBase(left_drive_motor, right_drive_motor, wheel_diameter=55.5, axle_track=104)
+# my_robot = DriveBase(left_drive_motor, right_drive_motor, wheel_diameter=55.5, axle_track=104)
 # my_robot.drive(100, 20)
 
 left_action_motor=Motor(Port.A)
@@ -100,12 +100,6 @@ while event:
         else:
             scaleFactor = 0.4
 
-        # React to the R2 button
-        if code == 313 and value == 1:
-            scaleFactor = 0.2
-        else:
-            scaleFactor = 0.4
-            
         # React to the Right two buttons (R1 & R2)
         if code == 311 and value == 1:
             print("Right R1 button was pressed")
@@ -125,9 +119,9 @@ while event:
         if code == 4:
             right_drive_speed = scale(value, (0,255), (100, -100))
 
-    # Set motor speed
-    left_drive_motor.dc(-left_drive_speed*scaleFactor)
-    right_drive_motor.dc(-right_drive_speed*scaleFactor)
+        # Set motor speed
+        left_drive_motor.dc(-left_drive_speed*scaleFactor)
+        right_drive_motor.dc(-right_drive_speed*scaleFactor)
     
     # Read the next event
     event = in_file.read(EVENT_SIZE)
