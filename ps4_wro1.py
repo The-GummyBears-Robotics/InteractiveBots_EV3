@@ -53,8 +53,6 @@ my_robot = DriveBase(left_drive_motor, right_drive_motor, wheel_diameter=83, axl
 lift_motor=Motor(Port.D) ##lift motor
 grab_motor=Motor(Port.A) ## grab motor 
 
-forward_speed = 0
-turn_speed = 0
 grab_speed=0
 lift_speed=0
 
@@ -78,7 +76,7 @@ event = in_file.read(EVENT_SIZE)
 def scale(val, src, dst):
     return (float(val - src[0]) / (src[1] - src[0])) * (dst[1] - dst[0]) + dst[0]
 
-scaleFactor = 0.5
+scaleFactor = 0.4
 # reset grabber
 grab_motor.run_until_stalled(speed=-200, duty_limit=80)
 wait(200)
@@ -87,6 +85,10 @@ grab_motor.run_until_stalled(speed=200, duty_limit=80)
 wait(200)
 limit_angle=grab_motor.angle()
 print("limit angle is", limit_angle)
+
+forward_speed = 0
+turn_speed = 0
+lift_factor = 0
 
 # Create a loop to react to events
 while event:
@@ -114,12 +116,14 @@ while event:
             #grab_motor.run_until_stalled(speed=-200, duty_limit=60)
         
         # React to the L2 button (navigation speed control)
-        if code == 312 and value == 1:
-            print("L2 being pressed")
+        if code == 310 and value == 1:
+            print("L1 being pressed")
             scaleFactor = 0.25
-        elif code == 312 and value == 0:
+        elif code == 312 and value == 1:
             print("L2 being released")
-            scaleFactor = 0.5
+            scaleFactor = 0.8
+        else:
+            scaleFactor = 0.4
 
         # React to the R1 & R2 button (grab motor)
         grab_angle=grab_motor.angle()
@@ -143,22 +147,24 @@ while event:
             right_stick_x = value
         if code == 4:
             right_stick_y = value
+            lift_speed=scale(right_stick_y, (0,255), (100, -100))
+            if lift_speed >= 0:
+                lift_factor =0.10
+            else:
+                lift_factor = 0.6
 
         # React to the left stick  x & y axis (code =0, 1)
         if code == 0:
             left_stick_x = value
+            forward_speed = scale(left_stick_x, (0,255), (100, -100))
         if code == 1:
             left_stick_y = value
-
-        forward_speed = scale(left_stick_x, (0,255), (100, -100))
-        turn_speed = scale(left_stick_y, (0,255), (100, -100))
-
-        lift_speed=scale(right_stick_y, (0,255), (100, -100))
+            turn_speed = scale(left_stick_y, (0,255), (100, -100))
 
         # Set motor speed
-    left_drive_motor.dc((forward_speed+turn_speed)*scaleFactor)
-    right_drive_motor.dc((forward_speed-turn_speed)*scaleFactor)
-    lift_motor.dc(lift_speed * 0.5)
+        left_drive_motor.dc((forward_speed+turn_speed)*scaleFactor)
+        right_drive_motor.dc((forward_speed-turn_speed)*scaleFactor)
+        lift_motor.dc(lift_speed * lift_factor)
 
     # Read the next event
     event = in_file.read(EVENT_SIZE)

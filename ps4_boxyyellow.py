@@ -84,16 +84,19 @@ while event:
         if code == 304 and value == 1:
             print("The X button was pressed")
            #right_action_motor.run_until_stalled(speed=200, duty_limit=40)
-            right_action_motor.run_time(speed=200, time=300)
+            #right_action_motor.run_time(speed=200, time=300)
         if code == 307 and value == 1:
             print("The Triangle button was pressed")
-            right_action_motor.run_time(speed=-200,time=300)
+            #right_action_motor.run_time(speed=-200,time=300)
           #right_action_motor.run_until_stalled(speed=-200, duty_limit=60)
             
-        # React to the L2 button
-        if code == 312 and value == 1:
-            print("L2 being pressed")
+        # React to the Left buttons
+        if code == 310 and value == 1:
+            print("Left L1 being pressed")
             scaleFactor = 0.2
+        elif code == 312 and value == 1:
+            print("Left L2 being pressed")
+            scaleFactor = 0.8
         else:
             scaleFactor = 0.4
 
@@ -102,6 +105,14 @@ while event:
             scaleFactor = 0.2
         else:
             scaleFactor = 0.4
+            
+        # React to the Right two buttons (R1 & R2)
+        if code == 311 and value == 1:
+            print("Right R1 button was pressed")
+            right_action_motor.run_time(speed=200, time=300)
+        elif code == 313 and value == 1:
+            print("Right R2 button was pressed")
+            right_action_motor.run_time(speed=-200,time=300)
 
     elif ev_type == 3: # Stick was moved (code = 0, 1 --> left joystick x/y axis, code = 3, 4 right joystick x/y axis)
         # single stick control : 0 or 3 --> x axis, 1 or 4 --> y axis,
