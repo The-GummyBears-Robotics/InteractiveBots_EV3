@@ -82,24 +82,29 @@ while event:
             print("The X button was released")
         if code == 304 and value == 1:
             print("The X button was pressed")
-            left_action_motor.run_until_stalled(speed=200, duty_limit=40)
+        #    left_action_motor.run_until_stalled(speed=200, duty_limit=40)
         # React to the Triangle button
         if code == 307 and value == 1:
             print("The Triangle button was pressed")
-            left_action_motor.run_until_stalled(speed=-200, duty_limit=60)
+        #   left_action_motor.run_until_stalled(speed=-200, duty_limit=60)
 
-        # React to the L2 button
-        if code == 312 and value == 1:
-            print("L2 being pressed")
+        # React to the Left buttons
+        if code == 310 and value == 1:
+            print("Left L1 being pressed")
             scaleFactor = 0.2
-        elif code == 312 and value == 0:
-            scaleFactor = 0.5
+        elif code == 312 and value == 1:
+            print("Left L2 being pressed")
+            scaleFactor = 0.8
+        else:
+            scaleFactor = 0.4
 
-        # React to the R2 button
-        if code == 313 and value == 1:
-            scaleFactor = 1
-        elif code == 313 and value == 0:
-            scaleFactor = 0.5
+        # React to the Right two buttons (R1 & R2)
+        if code == 311 and value == 1:
+            print("Right R1 button was pressed")
+            left_action_motor.run_until_stalled(speed=200, duty_limit=40)
+        elif code == 313 and value == 1:
+            print("Right R2 button was pressed")
+            left_action_motor.run_until_stalled(speed=-200, duty_limit=60)
         
         print(scaleFactor)
 

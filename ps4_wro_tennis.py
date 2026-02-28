@@ -88,6 +88,11 @@ wait(200)
 limit_angle=grab_motor.angle()
 print("limit angle is", limit_angle)
 
+left_drive_motor.run_time(speed=200, time=200, then=Stop.HOLD, wait=False)
+right_drive_motor.run_time(speed=200, time=200, then=Stop.HOLD, wait=True)
+
+forward_speed = 0
+turn_speed = 0
 # Create a loop to react to events
 while event:
 
@@ -124,19 +129,26 @@ while event:
         # React to the R1 & R2 button (grab motor)
         grab_angle=grab_motor.angle()
         if code == 311 and value == 1:
-            print ("R1 pressed", grab_motor.angle(), limit_angle)
-            grab_motor.run_time(speed = -400, time = 400)
+            print ("R1 pressed, kick ", grab_motor.angle(), limit_angle)
+            # grab_motor.run_time(speed = -400, time = 400)
+            grab_motor.run_until_stalled(speed=400, then=Stop.BRAKE, duty_limit=40) # back to kick position
+            lift_motor.run_until_stalled(speed=800, then=Stop.BRAKE, duty_limit=40)
+            #wait(200)
+            grab_motor.run_until_stalled(speed=-600, then=Stop.COAST, duty_limit=100) # kick the ball
                 #grab_motor.run_target(speed=-200, target_angle=grab_angle+10, then=Stop.HOLD, wait=True)
             #grab_motor.run_until_stalled(speed=-200, duty_limit=80)
         if code == 313 and value == 1:
             print ("R2 pressed", grab_motor.angle(), limit_angle)
-            grab_motor.run_time(speed = 400, time = 400)
+            #grab_motor.run_time(speed = 400, time = 400)
+            grab_motor.run_until_stalled(speed=400, then=Stop.BRAKE, duty_limit=None)
+            
+            lift_motor.run_until_stalled(speed=-600, then=Stop.BRAKE, duty_limit=60)
                 #grab_motor.run_target(speed=-200, target_angle=grab_angle-10, then=Stop.HOLD, wait=True)
             #grab_motor.run_until_stalled(speed=200, duty_limit=80)
 
     elif ev_type == 3: # Stick was moved (code = 0, 1 --> left joystick x/y axis, code = 3, 4 right joystick x/y axis)
         # single stick control : 0 or 3 --> x axis, 1 or 4 --> y axis,
-        print("sticky pressed")
+        print("sticky pressed", ev_type, code, value)
 
         # React to the right stick  x & y axis (code =3, 4)
         if code == 3:
@@ -147,20 +159,25 @@ while event:
         # React to the left stick  x & y axis (code =0, 1)
         if code == 0:
             left_stick_x = value
+            forward_speed = scale(left_stick_x, (0,255), (100, -100))
+
         if code == 1:
             left_stick_y = value
+            turn_speed = scale(left_stick_y, (0,255), (100, -100))
 
-        forward_speed = scale(left_stick_x, (0,255), (100, -100))
-        turn_speed = scale(left_stick_y, (0,255), (100, -100))
+    #    forward_speed = scale(left_stick_x, (0,255), (100, -100))
+    #    turn_speed = scale(left_stick_y, (0,255), (100, -100))
 
         lift_speed=scale(right_stick_y, (0,255), (100, -100))
 
+        print(forward_speed, turn_speed)
         # Set motor speed
-    left_drive_motor.dc(-(forward_speed+turn_speed)*scaleFactor)
-    right_drive_motor.dc(-(forward_speed-turn_speed)*scaleFactor)
-    lift_motor.dc(-lift_speed * 0.5)
+        left_drive_motor.dc(-(forward_speed+turn_speed)*scaleFactor)
+        right_drive_motor.dc(-(forward_speed-turn_speed)*scaleFactor)
+        lift_motor.dc(-lift_speed * 0.5)
 
     # Read the next event
+    #wait(5)
     event = in_file.read(EVENT_SIZE)
 
 in_file.close()
